@@ -1,0 +1,12 @@
+{
+  "name": "AI Trading Intelligence",
+  "short_name": "AI Trading",
+  "description": "국내 주식 전략 분석 및 리스크 관리 도구",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "lang": "ko",
+  "icons": []
+}
