@@ -25,6 +25,7 @@ jobs:
           unzip -t /tmp/ati-site.zip
           unzip -q /tmp/ati-site.zip -d _site
           test -f _site/index.html
+          node --check data-center.js
           cp data-center.js _site/data-center.js
           python3 - <<'PY'
           from pathlib import Path
