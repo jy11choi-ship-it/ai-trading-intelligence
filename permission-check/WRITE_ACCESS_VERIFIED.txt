@@ -1,0 +1,4 @@
+GitHub write access verification
+Repository: jy11choi-ship-it/ai-trading-intelligence
+Verified on: 2026-12-07
+This file confirms that the connected GitHub integration can create and commit files.
