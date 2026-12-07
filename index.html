@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="description" content="AI 기반 국내 주식 분석 및 리스크 관리 도구">
+<link rel="manifest" href="./manifest.webmanifest"><title>AI Trading Intelligence</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--line:#26364d;--muted:#91a2b8;--text:#eef4ff;--blue:#65a8ff;--green:#42d6a4;--red:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#101b2c 55%,#0b1220);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}header{padding:24px max(18px,calc((100% - 1120px)/2));border-bottom:1px solid var(--line);background:#0b1220cc;position:sticky;top:0;backdrop-filter:blur(12px);z-index:2}h1{font-size:clamp(22px,4vw,30px);margin:0}header p{color:var(--muted);margin:5px 0 0}.wrap{max-width:1120px;margin:auto;padding:22px 18px 60px}.notice{padding:12px 15px;border:1px solid #6b5727;background:#332a17;color:#f4d99b;border-radius:12px;margin-bottom:18px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:linear-gradient(160deg,#152238,#111b2b);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 12px 32px #0002}.wide{grid-column:1/-1}h2{font-size:18px;margin:0 0 14px}.muted{color:var(--muted)}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}label{display:block;color:#b8c6d8;font-size:13px;margin-bottom:5px}input,select{width:100%;background:#0c1625;color:var(--text);border:1px solid #344760;border-radius:9px;padding:11px;font:inherit;min-width:0}button{border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:#071426;font-weight:750;font:inherit;cursor:pointer}button.secondary{background:#263850;color:var(--text)}button.danger{background:#492632;color:#ffdce2}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.result{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.metric{background:#0b1625;border:1px solid var(--line);border-radius:12px;padding:12px}.metric small{display:block;color:var(--muted)}.metric strong{font-size:20px}.score{font-size:38px;font-weight:800;color:var(--green)}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px}.positive{color:var(--green)}.negative{color:var(--red)}.footer{color:var(--muted);font-size:12px;margin-top:24px}@media(max-width:720px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.fields{grid-template-columns:1fr 1fr}.result{grid-template-columns:1fr 1fr}}@media(max-width:420px){.fields{grid-template-columns:1fr}.result{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><h1>📈 AI Trading Intelligence</h1><p>국내 주식 전략 스코어 · 관심종목 · 포지션 리스크 관리</p></header>
+<main class="wrap">
+<div class="notice">데이터 입력 기반 분석 도구입니다. 실시간 시세·공시·수급 API는 아직 연결되어 있지 않습니다. 투자 판단 전 실제 데이터를 확인하세요.</div>
+<div class="grid">
+<section class="card"><h2>전략 분석기</h2><p class="muted">종목의 기술적 지표와 수급 점수를 입력해 전략 점수를 계산합니다.</p>
+<div class="fields">
+<div><label>종목명 / 코드</label><input id="symbol" placeholder="예: 삼성전자 / 005930"></div>
+<div><label>현재가</label><input id="price" type="number" min="0" placeholder="예: 75000"></div>
+<div><label>20일 이동평균</label><input id="ma20" type="number" min="0"></div>
+<div><label>60일 이동평균</label><input id="ma60" type="number" min="0"></div>
+<div><label>RSI (0~100)</label><input id="rsi" type="number" min="0" max="100" value="55"></div>
+<div><label>거래량 / 20일 평균 거래량</label><input id="volumeRatio" type="number" min="0" step=".1" value="1"></div>
+<div><label>외국인 10일 순매수</label><select id="foreign"><option value="1">순매수</option><option value="0">중립</option><option value="-1">순매도</option></select></div>
+<div><label>기관 10일 순매수</label><select id="institution"><option value="1">순매수</option><option value="0">중립</option><option value="-1">순매도</option></select></div>
+</div><div class="actions"><button id="analyze">전략 점수 계산</button><button class="secondary" id="saveWatch">관심종목 저장</button></div><div id="analysisResult" aria-live="polite"></div>
+</section>
+<section class="card"><h2>포지션 사이징 / 손절 계산</h2><div class="fields">
+<div><label>계좌 평가금액 (원)</label><input id="capital" type="number" value="50000000"></div>
+<div><label>1회 허용 위험률 (%)</label><input id="riskPct" type="number" value="1" min=".1" max="10" step=".1"></div>
+<div><label>진입 가격 (원)</label><input id="entry" type="number" placeholder="예: 75000"></div>
+<div><label>손절 가격 (원)</label><input id="stop" type="number" placeholder="예: 72000"></div>
+<div><label>최대 투자 비중 (%)</label><input id="maxWeight" type="number" value="20" min="1" max="100"></div>
+</div><div class="actions"><button id="calcRisk">수량 계산</button></div><div id="riskResult" aria-live="polite"></div></section>
+<section class="card wide"><h2>관심종목</h2><div class="tablewrap"><table><thead><tr><th>종목</th><th>전략 점수</th><th>판정</th><th>저장 시각</th><th></th></tr></thead><tbody id="watchRows"><tr><td colspan="5" class="muted">저장된 종목이 없습니다.</td></tr></tbody></table></div><div class="actions"><button class="secondary" id="exportCsv">CSV 내보내기</button><button class="danger" id="clearWatch">전체 삭제</button></div></section>
+<section class="card wide"><h2>점수 산정 기준</h2><div class="result"><div class="metric"><small>추세</small><strong>최대 40점</strong><p class="muted">현재가와 MA20/MA60, 단기·중기 추세</p></div><div class="metric"><small>모멘텀</small><strong>최대 20점</strong><p class="muted">RSI 과열·침체 구간 반영</p></div><div class="metric"><small>거래량</small><strong>최대 15점</strong><p class="muted">20일 평균 대비 거래량</p></div><div class="metric"><small>외국인 수급</small><strong>최대 12.5점</strong><p class="muted">최근 10일 순매수 여부</p></div><div class="metric"><small>기관 수급</small><strong>최대 12.5점</strong><p class="muted">최근 10일 순매수 여부</p></div><div class="metric"><small>판정</small><strong>70점 이상</strong><p class="muted">관심 · 50~69 관찰 · 50 미만 보수적</p></div></div></section>
+</div><p class="footer">본 도구는 교육 및 분석 보조용이며 매수·매도 추천이 아닙니다. 입력 데이터의 정확성은 사용자가 확인해야 합니다. 모든 관심종목 데이터는 현재 브라우저에만 저장됩니다.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),num=id=>Number($(id).value);
+function calcScore(){const p=num('price'),m20=num('ma20'),m60=num('ma60'),r=num('rsi'),v=num('volumeRatio');if(!p||!m20||!m60||r<0||r>100||v<0){alert('현재가, 이동평균, RSI, 거래량을 올바르게 입력해 주세요.');return null}
+let trend=0;if(p>m20)trend+=20;if(p>m60)trend+=10;if(m20>m60)trend+=10;
+let momentum=r>=50&&r<=65?20:r>65&&r<=70?14:r>70?7:r>=40?12:5;
+let volume=v>=1.5?15:v>=1.1?12:v>=.8?8:3;
+let flow=(Number($('foreign').value)+1)*6.25+(Number($('institution').value)+1)*6.25;
+let score=Math.round(trend+momentum+volume+flow);return {score,trend,momentum,volume,flow};
+}
+function verdict(s){return s>=70?'긍정적 관심':s>=50?'관찰':'보수적 접근'}
+let lastAnalysis=null;
+$('analyze').onclick=()=>{const a=calcScore();if(!a)return;lastAnalysis=a;$('analysisResult').innerHTML='<div class="result"><div class="metric"><small>종합 점수</small><div class="score">'+a.score+'</div></div><div class="metric"><small>판정</small><strong>'+verdict(a.score)+'</strong></div><div class="metric"><small>세부 점수</small><strong>'+a.trend+' / '+a.momentum+' / '+a.volume+' / '+a.flow.toFixed(1)+'</strong><small>추세 / 모멘텀 / 거래량 / 수급</small></div></div>'};
+function getWatch(){try{return JSON.parse(localStorage.getItem('ati_watch')||'[]')}catch{return []}}
+function renderWatch(){const data=getWatch();$('watchRows').innerHTML=data.length?data.map((x,i)=>'<tr><td>'+esc(x.symbol)+'</td><td>'+x.score+'</td><td>'+verdict(x.score)+'</td><td>'+new Date(x.time).toLocaleString('ko-KR')+'</td><td><button class="danger" data-del="'+i+'">삭제</button></td></tr>').join(''):'<tr><td colspan="5" class="muted">저장된 종목이 없습니다.</td></tr>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('saveWatch').onclick=()=>{if(!lastAnalysis){alert('먼저 전략 점수를 계산해 주세요.');return}const symbol=$('symbol').value.trim();if(!symbol){alert('종목명 또는 코드를 입력해 주세요.');return}const d=getWatch().filter(x=>x.symbol!==symbol);d.unshift({symbol,score:lastAnalysis.score,time:new Date().toISOString()});localStorage.setItem('ati_watch',JSON.stringify(d.slice(0,100)));renderWatch()};
+$('watchRows').onclick=e=>{const i=e.target.dataset.del;if(i!==undefined){const d=getWatch();d.splice(Number(i),1);localStorage.setItem('ati_watch',JSON.stringify(d));renderWatch()}};
+$('clearWatch').onclick=()=>{if(confirm('관심종목을 모두 삭제할까요?')){localStorage.removeItem('ati_watch');renderWatch()}};
+$('exportCsv').onclick=()=>{const rows=[['symbol','score','verdict','saved_at'],...getWatch().map(x=>[x.symbol,x.score,verdict(x.score),x.time])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='trading-watchlist.csv';a.click();URL.revokeObjectURL(a.href)};
+$('calcRisk').onclick=()=>{const c=num('capital'),rp=num('riskPct')/100,e=num('entry'),s=num('stop'),mw=num('maxWeight')/100;if(c<=0||rp<=0||e<=0||s<=0||s>=e||mw<=0){alert('계좌금액, 위험률, 진입가, 손절가를 확인해 주세요. 손절가는 진입가보다 낮아야 합니다.');return}const risk=c*rp,per=e-s,qty=Math.floor(risk/per),capQty=Math.floor(c*mw/e),finalQty=Math.min(qty,capQty),invest=finalQty*e;$('riskResult').innerHTML='<div class="result"><div class="metric"><small>권장 수량</small><strong>'+finalQty.toLocaleString()+'주</strong></div><div class="metric"><small>예상 투자금</small><strong>'+invest.toLocaleString()+'원</strong></div><div class="metric"><small>손절 시 손실</small><strong class="negative">'+(finalQty*per).toLocaleString()+'원</strong></div></div><p class="muted">위험 예산 '+risk.toLocaleString()+'원 · 주당 위험 '+per.toLocaleString()+'원 · 투자비중 제한 '+(mw*100)+'%</p>'};
+renderWatch();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
