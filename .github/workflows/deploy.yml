@@ -32,7 +32,7 @@ jobs:
           html = p.read_text(encoding="utf-8")
           tag = '<script src="./data-center.js" defer></script>'
           if tag not in html:
-              html = html.replace("</body>", tag + "\\n</body>")
+              html = html.replace("</body>", tag + "\n</body>")
           p.write_text(html, encoding="utf-8")
           PY
       - uses: actions/configure-pages@v5
